@@ -83,7 +83,7 @@ internal static class Program
             var pkgPath = Path.Combine(tempDir, "mono.pkg");
             
             Console.WriteLine("Downloading the Android Bundle");
-            using (var resp = await http.GetAsync(monoBundleUrl, HttpCompletionOption.ResponseContentRead))
+            using (var resp = await http.GetAsync(monoBundleUrl, HttpCompletionOption.ResponseHeadersRead))
             {
                 if (!resp.IsSuccessStatusCode)
                 {
