@@ -262,15 +262,25 @@ class NSISDataScanner:
 
 
 def decompress_block_individual(data, pos):
-    """Decompress one per-file block at physical pos (62f1 format: 8-byte header + NSIS LZMA)."""
+    """Decompress one per-file entry at physical pos (62f1 format: 8-byte header + NSIS LZMA blocks).
+
+    A compressed entry holds one block per 2 MiB of the file, followed by a zero count."""
     if pos + 11 > len(data): return None
     hdr = struct.unpack_from('<q', data, pos)[0]
     is_lzma = hdr < 0
     size = hdr & 0x7FFFFFFFFFFFFFFF
     if not is_lzma:
         return bytes(data[pos+8 : pos+8+size])
-    dec, _ = decompress_nsis_lzma(data, pos + 8)
-    return dec
+    end = pos + 8 + size
+    cur = pos + 8
+    res = bytearray()
+    while cur + 3 <= end and data[cur:cur+3] != b'\x00\x00\x00':
+        dec, consumed = decompress_nsis_lzma(data, cur)
+        if dec is None:
+            return None
+        res.extend(dec)
+        cur += consumed
+    return bytes(res)
 
 
 def decompress_block_2021(data, pos):
