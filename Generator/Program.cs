@@ -152,6 +152,20 @@ internal static class Program
 
                 // Find Release
                 githubRelease = FindGitHubRelease(tag);
+                if (githubRelease is null or { Draft: true })
+                {
+                    // A Draft can't be published while its Tag has a Release, so the Release takes over
+                    Release? published = await GitHubAPI.GetReleaseByTag(tag);
+                    if (published != null)
+                    {
+                        if (githubRelease != null)
+                        {
+                            Console.WriteLine($"Removing Leftover Draft of {tag}...");
+                            await GitHubAPI.DeleteRelease(githubRelease);
+                        }
+                        githubRelease = published;
+                    }
+                }
                 if (githubRelease == null)
                 {
                     githubRelease = await GitHubAPI.CreateRelease(tag, tag, _releaseBody, true);

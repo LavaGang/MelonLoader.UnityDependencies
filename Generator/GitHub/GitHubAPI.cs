@@ -38,6 +38,22 @@ internal static class GitHubAPI
         return await client.Repository.Release.GetAll(_repoOwner, _repoName);
     }
     
+    internal static async Task<Release?> GetReleaseByTag(string tag)
+    {
+        // Get Client
+        GitHubClient client = GetClient();
+        
+        // Get Release, a Draft is not found by its Tag
+        try
+        {
+            return await client.Repository.Release.Get(_repoOwner, _repoName, tag);
+        }
+        catch (NotFoundException)
+        {
+            return null;
+        }
+    }
+    
     internal static async Task<IReadOnlyList<RepositoryTag>> GetAllTagsAsync()
     {
         // Get Client
