@@ -161,14 +161,14 @@ public static class PackageHandler
     
     internal static string? FindFilteredFolder(string dirPath, string targetFile, List<string> filters)
     {
-        foreach (var file in Directory.EnumerateFiles(dirPath, targetFile, SearchOption.AllDirectories))
+        // The filters are in order of preference, so the first one that matches any file wins
+        var files = Directory.GetFiles(dirPath, targetFile, SearchOption.AllDirectories);
+        foreach (var filter in filters)
         {
-            foreach (var filter in filters)
-            {
-                string filterPath = Path.Combine(filter, targetFile);
+            string filterPath = Path.Combine(filter, targetFile);
+            foreach (var file in files)
                 if (file.EndsWith(filterPath))
                     return Path.GetDirectoryName(file);
-            }
         }
         return null;
     }
